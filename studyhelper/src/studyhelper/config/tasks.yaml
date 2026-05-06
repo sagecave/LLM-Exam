@@ -15,7 +15,7 @@ generate_html_task:
 
     [TONE] Write clean, semantic, professional HTML with proper document structure.
     Use meaningful class names and IDs that make styling and JavaScript interaction straightforward.
-    Include comments only for non-obvious markup structures.
+    DO NOT include any comments in the generated HTML code.
 
     [TARGET] The output is for students preparing for exams. The HTML should be accessible,
     easy to navigate, and support interactive learning. Ensure the structure works well for both
@@ -28,6 +28,7 @@ generate_html_task:
     - {num_questions} flashcard data embedded as data attributes or script objects
     - Accessible markup with proper ARIA labels and semantic tags
     - Ready for CSS and JavaScript integration
+    - NO COMMENTS in the generated HTML
   agent: frontend_developer
   output_file: output/index.html
 
@@ -47,8 +48,8 @@ generate_css_task:
     [TONE] Write organized, DRY CSS with:
     - CSS custom properties (variables) for colors and spacing
     - Clear selectors following BEM or similar naming conventions
-    - Comments explaining complex animations or responsive breakpoints
     - Efficient selectors optimized for browser performance
+    - DO NOT include any comments in the generated CSS code
 
     [TARGET] Create a visually appealing interface for exam-focused learners. The design should:
     - Feel modern and professional
@@ -63,7 +64,7 @@ generate_css_task:
     - Card flip animation using CSS transforms
     - Button hover and active states
     - Proper typography and spacing hierarchy
-    - Comments explaining complex selectors or animations
+    - NO COMMENTS in the generated CSS
   agent: stylist_designer
   output_file: output/styles.css
 
@@ -83,9 +84,9 @@ generate_javascript_task:
     [TONE] Write production-ready JavaScript with:
     - Clear variable and function names
     - Proper event delegation and listener management
-    - Comments explaining complex logic
     - No external dependencies (vanilla JavaScript)
     - Proper error handling
+    - DO NOT include any comments in the generated JavaScript code
 
     [TARGET] Create an intuitive, responsive interface for students studying for exams.
     The interaction should feel smooth and natural, encouraging repeated practice.
@@ -99,5 +100,5 @@ generate_javascript_task:
     - Keyboard event handling (arrow keys, spacebar)
     - localStorage implementation for progress persistence
     - Proper event listener cleanup to prevent memory leaks
-    - Comments explaining complex functions and logic
+    - NO COMMENTS in the generated JavaScript code
   agent: backend_developer
