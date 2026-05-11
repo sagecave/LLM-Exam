@@ -1,0 +1,157 @@
+Week 4 — Goose Setup + Safe Coding
+Workflow
+Goal: everyone leaves with Goose configured,
+guardrails in place, and one verified commit
+LLM for Developers • Week 4
+
+Flow of the Day
+​Guided setup (everyone follows the same path)
+​Proof-of-life task (safe): create/update docs/llm_workflow.md
+​One small repo increment (bounded scope)
+​Checkout: show evidence (config + hints + verified commit)
+​Class rule: no code changes until safe mode + .goosehints are
+in place
+​If you're stuck: stop, capture the exact error output, and shrink
+scope
+​Deliverable: a repeatable setup + one verified commit
+
+Setup Targets
+•
+•
+•
+•
+
+Local provider ready:
+• Ollama reachable at http://localhost:11434
+• At least one local model available
+• Tool calling supported by the chosen model
+
+•
+•
+•
+•
+•
+
+Goose ready:
+• Provider configured to Ollama
+• Mode set to approve or smart_approve
+• Developer tools enabled (file edits + shell)
+• .goosehints added at repo root; session restarted
+
+• If any of these are missing, you are not ready to touch production code.
+
+Safe Modes & Approvals — Non-Negotiable
+• Use approve modes to prevent silent edits and command execution.
+• In an interactive session:
+• • /mode approve (manual approval)
+• • /mode smart_approve (risk-based approvals)
+•
+•
+•
+•
+
+Approve only what you understand
+Reject destructive commands unless explicitly intended
+If the model suggests broad refactors, shrink the task
+Capture errors verbatim and iterate with minimal fixes
+
+• Principle: you own the change; the agent proposes.
+
+Context You Must Provide
+• .goosehints: project context loaded at session start (keep it concise)
+•
+•
+•
+•
+•
+•
+
+Include:
+• How to run/build/test (commands)
+• Constraints: no new deps; allowed files; keep diff small
+• Project conventions (style, structure)
+• References to key docs (README, docs/...)
+• Reminder: restart session after editing .goosehints
+
+•
+•
+•
+•
+
+Optional: persistent guardrails (injected every turn)
+• "Never commit without running the app."
+• "Never add dependencies unless asked."
+• "Never paste secrets."
+
+Theory: Spec →
+Patch → Verify →
+Commit
+This workflow is tool-agnostic. Goose just makes it enforceable.
+Spec: a short checklist (acceptance criteria + constraints)
+Patch: smallest possible diff (no refactors unless required)
+Verify: run/build succeeds + 2–3 sanity checks
+Commit: one clean commit + update README/run instructions if needed
+Minimum quality gate: it runs, and you can demonstrate it.
+
+Managing Assignments — Roles, Scope,
+Evidence
+• Operate like a small team. One driver, one reviewer. Rotate when stuck.
+•
+•
+•
+•
+
+Team roles:
+• Driver: operates Goose + applies changes
+• Reviewer: checks scope, diffs, and approvals
+• Scribe: captures commands run + evidence for exit ticket
+
+•
+•
+•
+•
+•
+
+Scope control rules:
+• One feature increment per commit
+• Limit file edits (explicit allow-list)
+• No dependency adds today unless required for setup
+• If unclear: stop and ask, then re-plan
+
+• Evidence wins: commit + run output + short spec checklist.
+
+Evidence Checklist — What to Show
+•
+•
+•
+•
+•
+•
+
+• Goose configured to Ollama (host + model)
+• Mode: approve or smart_approve
+• .goosehints exists at repo root
+• docs/llm_workflow.md exists (SOP)
+• One verified commit (hash + message)
+• Proof it runs (demo or command output)
+
+• If you can't show it, it doesn't count.
+
+Troubleshooting Triage
+•
+•
+•
+•
+
+• Can't connect to provider → confirm Ollama host http://localhost:11434
+• No tool calls → model may not support tool calling (switch model)
+• Hints not applied → restart session after editing .goosehints
+• Too many approvals → use smart_approve (if acceptable) or tighten scope
+
+• Debug rule:
+• Capture exact command + full error output. Then request the smallest possible fix.
+• When in doubt: reduce scope; verify each step.
+
+THE END ;)
+
+

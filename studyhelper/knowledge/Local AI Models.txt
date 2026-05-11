@@ -1,0 +1,19 @@
+AI Models
+
+Topics of Today
+Local AI Setup
+Models
+
+Setup
+
+HTTPS://GITHUB.COM/COMFYANONYMOUS/COMFYUI
+
+Configure OpenWebUI
+Models
+
+4T’s in OpenWebUI
+
+Configure OpenWebUI to
+use ComfyUI
+
+

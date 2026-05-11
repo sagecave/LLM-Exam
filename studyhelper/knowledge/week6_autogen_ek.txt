@@ -1,0 +1,121 @@
+Week 6 — AutoGen Studio Orchestration
+(Local Ollama)
+install + first no-code run:
+Planner / Builder / Reviewer
+
+Outcomes
+​Explain orchestration: roles, constraints, termination, iteration
+​Use AutoGen Studio UI to build a 3-agent team (Planner / Builder /
+Reviewer)
+​Configure Studio to use local Ollama via host:
+http://localhost:11434
+​Run a short task end-to-end and stop deterministically
+
+Orchestration Basics — What You Control
+Roles:
+Each agent has a job (planning vs building vs review)
+Constraints:
+Definition of done: inputs/outputs, format, scope
+Termination:
+Stop conditions (keyword + max turns)
+Iteration:
+Tighten constraints, rerun until acceptable
+
+Install AutoGen Studio — Guided
+Use a fresh virtual environment for the lesson
+# Linux/macOS
+python3 -m venv .venv
+source .venv/bin/activate
+# Windows (PowerShell)
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+# Install and launch
+pip install -U autogenstudio
+autogenstudio ui --port 8081
+# open: http://localhost:8081
+If 8081 is busy, choose another port (e.g., 8082)
+
+Verify Local Ollama Endpoint — Already Running
+Goal: confirm Studio can reach the model host
+We only verify that http://localhost:11434 responds
+# verify server and list available models
+curl http://localhost:11434/api/tags
+# optional sanity check (CLI)
+ollama list
+Expected: JSON with 'models' array (at least one model)
+
+Studio UI: Team Builder + JSON Editor
+Two ways to work with AutoGen Studio:
+
+JSON Editor:
+Paste configs precisely
+
+Team Builder:
+Visual interface for speed during class
+Drag and drop agent configuration
+
+Fine-grained control over settings
+(See images below showing both interfaces)
+
+Connect Studio to Ollama — Native Model Client
+Studio → Gallery → Models → Add → JSON Editor
+Paste config and change model name to one you have pulled
+Host must point to: http://localhost:11434
+{
+"provider": "autogen_ext.models.ollama.OllamaChatCompletionClient",
+"component_type": "model",
+"label": "Ollama (local)",
+"config": {
+"model": "llama3.2",
+"host": "http://localhost:11434"
+}
+}
+If Studio complains: pip install -U "autogen-ext[ollama]"
+
+Build the Team: Planner / Builder / Reviewer
+Team Builder → New Team
+• Add 3 agents and name them: planner, builder, reviewer
+• Attach the "Ollama (local)" model to each agent
+• Give each agent a short role prompt (next slide)
+Recommended termination (prevents infinite runs):
+• TextMentionTermination("TERMINATE")
+• MaxMessageTermination(12)
+
+Role Prompts — Copy/Paste
+Planner:
+• You are the Planner. Output a numbered plan (3-7 steps). State constraints + acceptance
+criteria. Ask ONE clarification only if blocked. When ready, end with: READY
+Builder:
+• You are the Builder. Follow the plan exactly. Produce the artifact (code/text). Make
+assumptions explicit (brief). Ask the Reviewer for sign-off.
+Reviewer:
+• You are the Reviewer. Check output vs constraints + acceptance. Request fixes if needed
+(specific). If acceptable, reply with: TERMINATE
+
+Quick Tryout Run — Playground
+Playground → New Session → choose your team
+• Paste task prompt
+• Observe: plan → build → review → TERMINATE
+• If output is weak: tighten constraints and rerun
+Task prompt (paste):
+• Design a responsive navbar component (HTML + CSS).
+• Constraints:
+• - no frameworks
+• - accessible labels
+• - mobile hamburger menu
+• - explain file structure briefly
+
+Troubleshooting — Common Failure Modes
+•
+•
+•
+•
+•
+
+Model test fails → curl /api/tags returns error → fix Ollama host/port
+Wrong model name → must match exactly what Ollama lists
+Run does not stop → add MaxMessageTermination and/or TERMINATE keyword rule
+Reviewer never approves → reduce scope or simplify constraints
+Studio missing Ollama client → install: pip install -U "autogen-ext[ollama]"
+
+

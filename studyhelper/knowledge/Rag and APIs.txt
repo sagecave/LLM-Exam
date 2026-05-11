@@ -1,0 +1,48 @@
+RAG and API’s
+
+Topics of Today
+RAG
+Openwebui Rest API
+Ollama Rest API
+
+RAG
+
+RAG
+
+Assignment
+• Try to make your own model with some
+knowledge from a file that you have or
+have found.
+• Ask it questions about the content of that
+file.
+
+Openwebui API
+
+Openwebui API
+• Token Authorization
+• Is ready for exposiure on the network
+
+• Request Response structure
+• Json as method of data transfer.
+
+Assignment
+• Get a answer to a question in your
+favorit language using the OpenWebUI
+API
+
+Ollama Rest API
+
+Ollama Rest API
+• Restfull ish
+• Request Response structure
+• Json as method of data transfer.
+
+Assignment
+• Get a answer to a question in your
+favorit language using the Ollama API
+
+Bonus Assignment
+• Try to get a Image from ComfyUI
+through it’s API
+
+

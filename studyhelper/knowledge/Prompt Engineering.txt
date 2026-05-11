@@ -1,0 +1,127 @@
+Prompt Engineering
+
+Topics of Today
+Prompt Engineering
+Local AI Setup
+
+Traits
+
+Traits
+Traits is how you want the LLM to ”Think” when it
+is answering your questions.
+
+You essentially give the LLM a set of:
+Role(s)
+Behavior(s)
+
+Eks: you are a expert developer
+Etc
+Eks: You are confident and sassy.
+etc
+
+Task
+Be specific
+
+Tone
+
+Tone
+Style of language that the LLM should use
+
+Eks:
+Use clear
+language.
+
+Use
+Straightforward
+language
+
+Avoid hype
+language.
+
+Use a formal
+style language
+
+Use a informla
+style language
+
+Etc.
+
+Targets
+
+Target
+
+Who is the audience for this text.
+
+Add also goals or other attributes to
+your target audience.
+
+Eks:
+
+eks.:
+
+• The target audience is children in the age of
+8-10
+• The target audience is world leaders
+• The target audience is developers
+• etc
+
+• Using the information to learn ”something”
+• Needs to understand the effect of
+”something”
+• Want to use the information to improve their
+”something”
+• etc
+
+Exercise
+Go to one or 2
+open LLMs out
+there.
+
+• chatGPT
+• Gemini
+• Deepseek
+• Etc.
+
+Try to formulate
+a simple task
+that it should
+answer for you.
+
+• First give the simple task to it.
+• Then try to improve it’s answer in a
+different thread with the 4 T’s Traits,
+Tasks,Tone,Targets.
+
+Permanent Traits And Tone
+Eks:ChatGPT
+
+Exercise
+
+Find ways in other Ai’s to
+do the same.
+
+Gemini
+
+Find other ways to affect
+ChatGPT and the other
+AI’s Eks:
+
+Memory
+
+Deepseek
+
+Feed Documents
+Etc.
+
+Setup
+
+DOWNLOAD OLLAMA ON
+WINDOWS
+
+INSTALL
+HTTPS://DOCS.OPENWEBUI.COM/
+
+Exercise if time permits.
+Try out all the previous exercises on the local AI.
+
+

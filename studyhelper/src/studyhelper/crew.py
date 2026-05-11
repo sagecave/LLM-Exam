@@ -1,3 +1,4 @@
+import os
 from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
@@ -5,6 +6,8 @@ from studyhelper.tools.knowledge_reader_tool import KnowledgeReaderTool
 from studyhelper.tools.html_writer_tool import HTMLWriterTool
 from studyhelper.tools.css_writer_tool import CSSWriterTool
 from studyhelper.tools.js_writer_tool import JSWriterTool
+from studyhelper.tools.md_writer_tool import MDWriterTool
+
 
 
 @CrewBase
@@ -14,11 +17,10 @@ class Studyhelper():
     agents: list[BaseAgent]
     tasks: list[Task]
 
-    # Ollama LLM configuration
-    def _get_ollama_llm(self) -> LLM:
+    def _get_ollama_llm(self, model: str) -> LLM:
         return LLM(
-            model="ollama/gpt-oss:120b-cloud",
-            base_url="http://localhost:11434"
+            model=model,
+            base_url=os.getenv("API_BASE", "http://localhost:11434")
         )
 
     @agent
@@ -26,7 +28,7 @@ class Studyhelper():
         return Agent(
             config=self.agents_config['frontend_developer'],
             tools=[KnowledgeReaderTool()],
-            llm=self._get_ollama_llm(),
+            llm=self._get_ollama_llm(os.getenv("FRONTEND_MODEL")),
             verbose=True
         )
 
@@ -35,7 +37,7 @@ class Studyhelper():
         return Agent(
             config=self.agents_config['stylist_designer'],
             tools=[CSSWriterTool()],
-            llm=self._get_ollama_llm(),
+            llm=self._get_ollama_llm(os.getenv("STYLIST_MODEL")),
             verbose=True
         )
 
@@ -44,7 +46,16 @@ class Studyhelper():
         return Agent(
             config=self.agents_config['backend_developer'],
             tools=[JSWriterTool()],
-            llm=self._get_ollama_llm(),
+            llm=self._get_ollama_llm(os.getenv("BACKEND_MODEL")),
+            verbose=True
+        )
+
+    @agent
+    def code_analyzer(self) -> Agent:
+        return Agent(
+            config=self.agents_config['code_analyzer'],
+            tools=[MDWriterTool()],
+            llm=self._get_ollama_llm(os.getenv("CODE_ANALYZER_MODEL")),
             verbose=True
         )
 
@@ -70,6 +81,14 @@ class Studyhelper():
             config=self.tasks_config['generate_javascript_task'],
             agent=self.backend_developer(),
             output_file='output/app.js'
+        )
+
+    @task
+    def analyze_code_task(self) -> Task:
+        return Task(
+            config=self.tasks_config['analyze_code_task'],
+            agent=self.code_analyzer(),
+            output_file='output/code_analysis.md'
         )
 
     @crew

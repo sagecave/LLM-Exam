@@ -1,0 +1,399 @@
+Week 7
+
+LangGraph after AutoGen
+Guided install + simple 3-agent workflow
+
+Use the local path first
+Then add the optional
+UI path only after the
+workflow runs.
+
+1
+
+Today
+
+Core
+
+↔
+
+ Set the comparison frame: AutoGen
+LangGraph
+ Install the local tools needed for a simple graph workflow
+ Build the files in a safe order
+ Run a planner → builder → reviewer graph
+ Optionally connect the graph to LangSmith Studio
+
+2
+
+Same idea, different control surface
+
+AutoGen Studio
+visual team builder
+low-code prototyping
+interactive workflow testing
+
+Core
+
+LangGraph
+
+Main idea
+
+state
+nodes
+edges
+loops
+
+you are not learning a new
+magic trick
+you are seeing the same
+orchestration idea in code
+
+3
+
+AutoGen
+
+↔ LangGraph mapping
+
+Core
+
+Agent
+
+→
+
+Node
+
+Who speaks next
+
+→
+
+Edges + routing
+
+Repeated turns
+
+→
+
+Loop edge
+
+Termination condition
+
+→
+
+End rule
+
+Shared conversation
+
+→
+
+State
+
+4
+
+Choose the setup path deliberately
+
+Setup
+
+Core local path
+
+Optional UI path
+
+Python + Ollama + langgraph +
+langchain-ollama
+
+LangGraph CLI + LangSmith Studio
+
+This is the path to use first for class.
+
+Use this only after the local workflow
+already runs.
+
+Keep the core path independent. Add the UI path as a bonus, not as a blocker.
+
+5
+
+Core install path
+
+Setup
+
+Standardize on Python 3.11+ so the optional CLI path still works later.
+
+Terminal
+
+1 python -m venv .venv
+2
+3 # Windows PowerShell
+4 .\.venv\Scripts\Activate.ps1
+5
+6 # macOS / Linux
+7 source .venv/bin/activate
+8
+9 pip install -r requirements.txt
+
+requirements.txt
+langgraph
+langchain
+langchain-ollama
+python-dotenv
+
+Use the core packages first. Do not install Studio extras until the local workflow is running.
+
+6
+
+Verify Ollama before writing workflow code
+
+Setup
+
+Terminal
+
+Recommended class default
+1 ollama pull llama3.2:3b
+2 ollama list
+3
+4 python run_workflow.py "Create a prompt
+pack for my app's main feature"
+
+llama3.2:3b
+small enough for a shared baseline
+
+If you already use another local model,
+change OLLAMA_MODEL and keep the graph
+code the same.
+
+7
+
+Create the files in this order
+1
+
+requirements.txt
+
+2
+
+prompts.py
+
+3
+
+state.py
+
+4
+
+workflow.py
+
+5
+
+run_workflow.py
+
+6
+
+.env.example
+
+7
+
+requirements-studio.txt (optional)
+
+8
+
+langgraph.json (optional)
+
+Core
+
+The companion markdown file contains the exact contents for each file.
+8
+
+Starter structure
+
+Core
+
+Folder
+
+prompts.py → keeps role instructions easy to
+edit during workshop
+1 week7-langgraph/
+2 ├─ requirements.txt
+3 ├─ requirements-studio.txt
+4 ├─ prompts.py
+5 ├─ state.py
+6 ├─ workflow.py
+7 ├─ run_workflow.py
+8 ├─ .env.example
+9 └─ langgraph.json
+
+state.py → keeps the shared workflow state
+explicit
+
+workflow.py → holds nodes, routing, and
+compiled graph
+
+9
+
+Warm-up: one node is still a graph
+
+Core
+
+assistant
+Start
+
+one role
+one model call
+shared messages state
+
+End
+
+ Use this first to prove LangGraph is not only for multi-agent systems.
+ Then add role separation and routing.
+
+10
+
+Simple 3-agent workflow
+
+Planner
+plan + acceptance
+criteria
+
+Builder
+first draft
+
+Core
+
+Reviewer
+approve or revise
+
+End
+
+revise
+
+ Planner splits the task into a usable plan.
+ Builder writes the draft.
+ Reviewer decides whether to stop or route back.
+
+11
+
+Keep the graph logic simple
+
+Core
+
+workflow.py
+
+1 builder = StateGraph(WorkflowState)
+2 builder.add_node("planner", planner_node)
+3 builder.add_node("builder", builder_node)
+4 builder.add_node("reviewer", reviewer_node)
+5
+6 builder.add_edge(START, "planner")
+7 builder.add_edge("planner", "builder")
+8 builder.add_edge("builder", "reviewer")
+9 builder.add_conditional_edges("reviewer",
+route_after_review)
+10
+11 graph = builder.compile()
+
+The reviewer owns the routing decision.
+
+Stop if the reviewer approves or
+max_iterations is reached.
+
+Keep the first version deterministic and easy
+to debug.
+
+12
+
+Run it
+Terminal
+
+1 python run_workflow.py "Create a prompt
+pack for my app's main feature"
+2
+3 python run_workflow.py "Create a prompt
+pack for my app's main feature" --maxiterations 3
+
+Core
+
+First success criterion
+You see plan, draft, review, iterations, and
+final decision.
+Second success criterion
+You can change prompts.py and rerun
+without touching graph structure.
+Keep the first workshop changes small:
+prompts, task, max_iterations.
+
+13
+
+Optional UI path: LangSmith Studio
+
+Optional UI
+
+Useful, but only after the local workflow already works.
+
+Terminal
+
+1 pip install -r requirements-studio.txt
+2
+3 # create .env from .env.example
+4 # set LANGSMITH_API_KEY
+5
+6 langgraph dev
+7
+8 # output includes:
+9 # - local API URL
+10 # - API docs URL
+11 # - Studio UI URL
+
+Add these files for the UI path
+requirements-studio.txt
+langgraph.json
+.env
+What the UI gives you
+visualization, interaction, debugging,
+prompt / tool trace visibility
+Safari note
+Use --tunnel if localhost connections are
+blocked.
+
+14
+
+Change only what matters
+
+Core
+
+Good changes
+
+Avoid in the first pass
+
+planner prompt
+builder prompt
+reviewer strictness
+max_iterations
+input task
+
+new tools
+memory
+persistence
+state redesign
+new routing paths
+
+15
+
+Observe these things while you rerun
+
+Core
+
+ Did the planner make the task easier for the builder?
+ Did the reviewer add real value, or just noise?
+ Did the loop stop at the right time?
+ Did a prompt change improve quality or only change style?
+ Would one agent have been enough for this task?
+
+16
+
+Takeaway
+
+Core
+
+ Run the local path first.
+ Keep the first graph small and explicit.
+ Use planner → builder → reviewer as the teaching pattern.
+ Treat the UI as optional, not required.
+ Change prompts before changing architecture.
+
+17
+
+

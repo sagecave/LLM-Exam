@@ -1,104 +1,66 @@
 generate_html_task:
   description: >
-    [TRAITS] You are an expert HTML developer specializing in educational interfaces.
+    [TRAITS] Expert HTML developer.
 
-    [TASK] Generate a complete, semantic HTML5 structure for an interactive flashcard application
-    for studying {subject}. The flashcard application should:
-    1. Display flashcards with a front (question) and back (answer) layout
-    2. Include navigation buttons (next, previous, restart)
-    3. Track and display current card number and total cards
-    4. Include a title section displaying the subject and difficulty level
-    5. Have a card counter showing progress
+    [TASK] Produce ONLY a complete HTML document for {subject} with {num_questions} flashcards
+    at {difficulty}. The HTML must link exactly to `styles.css` in the document head and
+    to `app.js` before the closing `</body>` tag. Do not include CSS or JS inline.
 
-    Use the knowledge base provided about {subject} to create {num_questions} flashcard questions and answers.
-    Generate flashcard content at {difficulty} difficulty level.
+    [TONE] Semantic, accessible, minimal. No comments.
 
-    [TONE] Write clean, semantic, professional HTML with proper document structure.
-    Use meaningful class names and IDs that make styling and JavaScript interaction straightforward.
-    DO NOT include any comments in the generated HTML code.
-
-    [TARGET] The output is for students preparing for exams. The HTML should be accessible,
-    easy to navigate, and support interactive learning. Ensure the structure works well for both
-    desktop and mobile devices.
+    [TARGET] Students and developers who will pair this HTML with `styles.css` and `app.js`.
   expected_output: >
-    A complete HTML file with:
-    - Proper DOCTYPE and semantic HTML5 structure
-    - Head section with meta tags, title, and style placeholder
-    - Body with flashcard container, card display, navigation buttons, and progress counter
-    - {num_questions} flashcard data embedded as data attributes or script objects
-    - Accessible markup with proper ARIA labels and semantic tags
-    - Ready for CSS and JavaScript integration
-    - NO COMMENTS in the generated HTML
+    A complete `index.html` that:
+    - Is valid HTML5 with DOCTYPE and head/meta/title
+    - Contains semantic markup for flashcards, navigation, and progress
+    - Embeds {num_questions} flashcards as data or markup
+    - Links to `styles.css` (head) and `app.js` (before `</body>`)
+    - Contains no CSS or JS inline and no comments
   agent: frontend_developer
   output_file: output/index.html
 
 generate_css_task:
   description: >
-    [TRAITS] You are an expert CSS designer with a passion for creating beautiful, responsive interfaces.
+    [TRAITS] Skilled CSS author.
 
-    [TASK] Create a complete CSS stylesheet for the flashcard application. The stylesheet should:
-    1. Style the flashcard with flip animation and shadow effects
-    2. Create responsive layout that works on mobile, tablet, and desktop
-    3. Style navigation buttons with hover and active states
-    4. Style the progress counter and title section
-    5. Implement a color scheme suitable for studying ({subject})
-    6. Add smooth transitions and animations for flipping cards
-    7. Ensure proper spacing, typography, and visual hierarchy
+    [TASK] Produce ONLY a standalone `styles.css` stylesheet styling the HTML flashcard UI.
+    Use variables and responsive rules as needed. Do not output HTML or JS. No comments.
 
-    [TONE] Write organized, DRY CSS with:
-    - CSS custom properties (variables) for colors and spacing
-    - Clear selectors following BEM or similar naming conventions
-    - Efficient selectors optimized for browser performance
-    - DO NOT include any comments in the generated CSS code
-
-    [TARGET] Create a visually appealing interface for exam-focused learners. The design should:
-    - Feel modern and professional
-    - Support focus and concentration (minimal distractions)
-    - Have good contrast for readability
-    - Be engaging but not overwhelming
+    [TONE] Clean and maintainable CSS.
   expected_output: >
-    A complete CSS file with:
-    - CSS custom properties for colors, spacing, and animation timing
-    - Complete styling for all HTML elements from the generated HTML
-    - Responsive design with media queries for mobile/tablet/desktop
-    - Card flip animation using CSS transforms
-    - Button hover and active states
-    - Proper typography and spacing hierarchy
-    - NO COMMENTS in the generated CSS
+    A complete `styles.css` that styles the flashcard layout, navigation, and progress.
+    No comments; standalone stylesheet.
   agent: stylist_designer
   output_file: output/styles.css
 
 generate_javascript_task:
   description: >
-    [TRAITS] You are an expert JavaScript developer who builds smooth, responsive interactions.
+    [TRAITS] Experienced JavaScript developer.
 
-    [TASK] Create the JavaScript functionality for the flashcard application:
-    1. Implement card flipping on click with smooth animation
-    2. Handle navigation between cards (next/previous buttons)
-    3. Track and update the progress counter
-    4. Implement restart button to reset to first card
-    5. Add keyboard support (arrow keys for navigation, spacebar to flip)
-    6. Persist user progress in localStorage (optional but recommended)
-    7. Handle edge cases (first/last card, rapid clicks)
+    [TASK] Produce ONLY a standalone `app.js` implementing interactive behavior: flip,
+    navigation (next/prev/restart), progress updates, and keyboard support. Use vanilla JS.
+    Do not include HTML or CSS. No comments.
 
-    [TONE] Write production-ready JavaScript with:
-    - Clear variable and function names
-    - Proper event delegation and listener management
-    - No external dependencies (vanilla JavaScript)
-    - Proper error handling
-    - DO NOT include any comments in the generated JavaScript code
-
-    [TARGET] Create an intuitive, responsive interface for students studying for exams.
-    The interaction should feel smooth and natural, encouraging repeated practice.
-    Performance is key - animations should be fluid without jank.
+    [TONE] Concise and robust.
   expected_output: >
-    A complete JavaScript file with:
-    - Initialization code to set up the flashcard application
-    - Card flip functionality with animation tracking
-    - Navigation functionality (next, previous, restart buttons)
-    - Progress tracking and counter updates
-    - Keyboard event handling (arrow keys, spacebar)
-    - localStorage implementation for progress persistence
-    - Proper event listener cleanup to prevent memory leaks
-    - NO COMMENTS in the generated JavaScript code
+    A complete `app.js` that initializes the flashcard UI, handles flip and navigation,
+    updates progress, and supports keyboard controls. No comments; standalone JS.
   agent: backend_developer
+  output_file: output/app.js
+
+analyze_code_task:
+  description: >
+    [TRAITS] Code analysis specialist.
+
+    [TASK] Analyze the generated `index.html`, `styles.css`, and `app.js` for code quality,
+    maintainability, and best practices. Provide constructive feedback on improvements
+    without rewriting the code. Check links between files and naming conventions.
+
+    [TONE] Objective and constructive.
+
+    [TARGET] Developers seeking to improve code quality and maintainability.
+  expected_output: >
+    A detailed analysis of the code quality, maintainability, and best practices of the
+    generated files, with actionable feedback for improvement.
+  agent: code_analyzer
+  output_file: output/code_analysis.md

@@ -1,0 +1,377 @@
+Week 9
+
+Website chatbox on top of Local
+RAG
+Flask · Ollama · Chroma · Browser client
+
+WEEK 9
+
+Website chatbox on top of the
+Week 8 RAG core
+Browser → Flask API → retrieval → Ollama
+Same ingestion. Same Chroma index. Same
+grounded answering.
+
+same Week 8 core
+
+No new retrieval pipeline
+Only a thin HTTP layer and browser client
+Grounded answers still depend on retrieved
+chunks
+
+Browser
+
+Flask
+
+HTML + JS
+chat box
+
+/api/chat
+route
+
+RAG
+
+Ollama
+
+retrieve_conte
+xt()
+answer_questi
+on()
+
+/api/chat
+
+Docs +
+Chroma
+built by
+ingest.py
+
+2
+
+Week 9 adds an app shell — not a new RAG core
+The lesson is about reusing the Week 8 engine through a real browser + HTTP boundary.
+Week 8
+
+Week 9
+
+Terminal-first RAG pipeline
+ingest.py
+reads docs, chunks text, embeds chunks, stores them in
+Chroma
+
+Same core, now exposed to the browser
+index.ht
+ml
+page shell
+
+app.js
+
+app.py
+
+POST /api/chat
+
+Flask adapter
+
+rag_helpers.py
+
+shared functions for loading docs, embeddings,
+retrieval, and grounded chat
+
+ask.py
+
+CLI entrypoint: ask a question and print answer +
+retrieved chunks
+
+answer_question()
+same retrieval and grounded answer
+logic from rag_helpers.py
+
+Key idea: UI changes, but the knowledge
+path stays in Python on the server.
+
+3
+
+End-to-end flow
+One request path explains almost the entire day.
+
+Browser
+
+Flask route
+
+RAG core
+
+Ollama
+
+textarea + send
+index.html + app.js
+
+POST /api/chat
+extract last user
+message
+
+retrieve_context()
+answer_question()
+
+/api/chat
+stream = false
+
+Docs
+folder
+
+Chroma
+index +
+embeddings
+
+why server-side?
+
+.pdf .txt .md
+
+JSON back to
+UI
+
+message.content
+citations
+grounded/no_answer
+
+metadata
+
+The browser does not hold documents, embeddings, or retrieval logic.
+The browser only sends the question and renders the answer + supporting chunks.
+Changing docs requires ingest.py to rebuild the local index before the next query.
+4
+
+File map for the day
+Teach by responsibility: data prep, shared RAG logic, adapter layer, browser client.
+
+Week 8 core
+chunking.py — paragraph-first chunking with
+overlap
+
+Week 9
+additions
+
+app.py — Flask entrypoint and /api/chat
+adapter
+
+ingest.py — load docs → chunk → embed →
+store in Chroma
+
+templates/index.html — page shell and
+chat form
+
+rag_helpers.py — embeddings, retrieval,
+grounded chat, answer_question()
+
+static/app.js — fetch request + render
+answer + render citations
+
+ask.py — CLI wrapper for quick verification
+
+static/style.css — presentation only
+
+5
+
+One shared entrypoint makes reuse possible
+Both the CLI and the website end up calling the same backend function.
+ask.py
+
+1 from rag_helpers import answer_question
+2
+3 def ask_once(question: str) -> None:
+4
+result = answer_question(question,
+top_k=TOP_K)
+5
+print(result["answer"])
+6
+for item in result["citations"]:
+7
+print(f"[{item['index']}]
+{item['source']}")
+
+app.py
+
+1 from rag_helpers import CHAT_MODEL,
+answer_question
+2
+3 @app.post("/api/chat")
+4 def api_chat():
+5
+payload =
+request.get_json(silent=True) or {}
+6
+messages = payload.get("messages")
+or []
+7
+question =
+get_last_user_message(messages)
+8
+result = answer_question(question,
+top_k=TOP_K, model=CHAT_MODEL)
+9
+return jsonify({"message": {"role":
+"assistant", "content": result["answer"]},
+10
+"citations":
+result["citations"],
+11
+"grounded":
+result["grounded"]})
+
+answer_question() becomes the boundary
+between “RAG core” and “client code”.
+
+6
+
+Keep the API close to Ollama — then add
+retrieval
+data
+A familiar request shape lowers friction for the browser client.
+Request
+
+Response
+
+1 POST /api/chat
+2 {
+3
+"model": "qwen3:4b",
+4
+"stream": false,
+5
+"messages": [
+6
+{ "role": "user",
+7
+"content": "What does the doc say
+about ...?" }
+8
+]
+9 }
+
+1 {
+2
+"model": "qwen3:4b",
+3
+"message": {
+4
+"role": "assistant",
+5
+"content": "... [1] [2]"
+6
+},
+7
+"citations": [ ... ],
+8
+"grounded": true,
+9
+"no_answer": false
+10 }
+
+Minimal frontend change: send
+messages, not a special RAG payload.
+
+The backend adds what plain Ollama
+does not: citations and
+grounded/no_answer flags.
+
+7
+
+Run order
+Build the index first, prove the backend, then open the browser.
+
+1 · ingest.py
+
+2 · ask.py
+
+3 · app.py
+
+1 python ingest.py
+
+1 python ask.py
+"..."
+
+1 python app.py
+
+reads docs/ and writes
+chunks + embeddings to
+Chroma
+
+quick check: retrieval +
+grounded answer without
+the website
+
+starts Flask and serves the
+local chat page
+
+Ask something from the
+indexed documents...
+
+Sen
+d
+
+Once the browser is open, the visible behavior is the
+same RAG flow — just with a nicer client.
+
+8
+
+Grounding behavior has to be visible in the UI
+A working chatbox is not enough unless it shows support and handles weak retrieval honestly.
+
+Supported question
+
+Example pattern
+
+Unsupported
+question
+
+Example pattern
+
+“What does the document say about chunk
+overlap?”
+
+“Which GPU was used to write this file?”
+
+Answer: The chunker uses overlap so long
+paragraphs can continue across chunk
+boundaries [1].
+
+Answer: I don’t know.
+
+Retrieved chunks shown
+below the answer
+[1] chunking.py · chunk ?
+paragraph-first chunking with overlap ...
+
+No unsupported speculation
+No confident filler text
+Fallback is part of the product behavior
+
+9
+
+Work for today
+Keep the tasks close to the files so the web layer never feels disconnected from the RAG core.
+
+1
+
+Trace the request path — Identify where the question is handled in app.js, app.py, and
+rag_helpers.py.
+
+2
+
+Swap in your own docs — Put files in docs/, rerun ingest.py, then ask the same question
+again in the browser.
+
+3
+
+Inspect one response — Look at the JSON fields: message, citations, grounded, and
+no_answer.
+
+4
+
+Test one weak-retrieval case — Ask something outside the document set and confirm the
+fallback response stays honest.
+
+Takeaway: Week 8 built the knowledge engine. Week 9 makes that same engine callable
+from a browser.
+10
+
+
