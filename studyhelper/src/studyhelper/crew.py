@@ -2,7 +2,7 @@ import os
 from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
-from studyhelper.tools.knowledge_reader_tool import KnowledgeReaderTool
+from studyhelper.tools.openwebui_knowledge_reader_tool import OpenWebUIKnowledgeReaderTool
 from studyhelper.tools.html_writer_tool import HTMLWriterTool
 from studyhelper.tools.css_writer_tool import CSSWriterTool
 from studyhelper.tools.js_writer_tool import JSWriterTool
@@ -27,7 +27,7 @@ class Studyhelper():
     def frontend_developer(self) -> Agent:
         return Agent(
             config=self.agents_config['frontend_developer'],
-            tools=[KnowledgeReaderTool()],
+            tools=[OpenWebUIKnowledgeReaderTool()],
             llm=self._get_ollama_llm(os.getenv("FRONTEND_MODEL")),
             verbose=True
         )
